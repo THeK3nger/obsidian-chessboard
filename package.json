@@ -23,7 +23,7 @@
     "@typescript-eslint/parser": "^8.72.2",
     "eslint": "^9.39.5",
     "eslint-plugin-obsidianmd": "^0.5.1",
-    "obsidian": "^1.14.4",
+    "obsidian": "^1.16.0",
     "rollup": "^4.68.2",
     "rollup-plugin-svg-import": "^3.0.0",
     "tslib": "^2.9.1",
