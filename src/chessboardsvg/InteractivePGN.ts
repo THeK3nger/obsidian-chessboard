@@ -8,7 +8,7 @@ import {
 } from "./index";
 import { Annotation } from "../Annotations";
 import { loadPgnOrThrow } from "./Chessboard";
-import { attachBoardMenu } from "./BoardMenu";
+import { attachBoardMenu, createBoardMenuButton } from "./BoardMenu";
 import { createBoardSvg, createTurnIndicator } from "./HTMLElements";
 
 class PGNGameState {
@@ -215,7 +215,7 @@ function renderBoard(
   annotationColors: AnnotationColorConfig,
   targetPly: number,
   pgnString: string,
-): void {
+): SVGChessboard {
   svgContainer.empty();
 
   const svgBoard = SVGChessboard.fromFEN(gameState.getCurrentFEN(), options);
@@ -255,6 +255,7 @@ function renderBoard(
     svgContainer.appendChild(createTurnIndicator(gameState.getTurn()));
   }
   svgContainer.appendChild(block);
+  return svgBoard;
 }
 
 const MOVELIST_MIN_WIDTH = 220;
@@ -382,9 +383,10 @@ export function createInteractivePGNBoard(
   const lastButton = createEl("button", { cls: "chess-pgn-btn", text: ">|", attr: { "aria-label": "Last move" } });
 
   let moveListPanel: HTMLElement | undefined;
+  let currentBoard: SVGChessboard | undefined;
 
   const updateUI = () => {
-    renderBoard(
+    currentBoard = renderBoard(
       gameState,
       options,
       boardContainer,
@@ -447,6 +449,16 @@ export function createInteractivePGNBoard(
   controls.appendChild(prevButton);
   controls.appendChild(nextButton);
   controls.appendChild(lastButton);
+
+  const menuButton = createBoardMenuButton("chess-pgn-btn chess-board-menu-btn", () =>
+    currentBoard && {
+      chessboard: currentBoard,
+      game: { pgn: pgnString, ply: gameState.getCurrentPly() },
+    },
+  );
+  if (menuButton) {
+    controls.appendChild(menuButton);
+  }
 
   container.appendChild(boardContainer);
   container.appendChild(moveInfo);

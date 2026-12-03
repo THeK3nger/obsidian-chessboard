@@ -185,3 +185,13 @@
   border-radius: 6px;
   color: var(--text-normal);
 }
+
+.chess-board-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.chess-pgn-controls .chess-board-menu-btn {
+  margin-left: 8px;
+}

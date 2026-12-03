@@ -17,7 +17,7 @@ import {
 } from "./chessboardsvg/index";
 import { parseCodeBlock } from "./Annotations";
 import { createInteractivePGNBoard } from "./chessboardsvg/InteractivePGN";
-import { attachBoardMenu } from "./chessboardsvg/BoardMenu";
+import { attachBoardMenu, createBoardMenuButton } from "./chessboardsvg/BoardMenu";
 import { createBoardSvg, createTurnIndicator } from "./chessboardsvg/HTMLElements";
 import { parsePGNBlock } from "./PGNOptions";
 
@@ -108,6 +108,10 @@ export default class ObsidianChess extends Plugin {
       wrapper.appendChild(createTurnIndicator(chessboard.getTurn()));
     }
     wrapper.appendChild(block);
+    const menuButton = createBoardMenuButton("clickable-icon chess-board-menu-btn", () => ({ chessboard }));
+    if (menuButton) {
+      wrapper.createDiv("chess-board-actions").appendChild(menuButton);
+    }
     el.appendChild(wrapper);
   }
 

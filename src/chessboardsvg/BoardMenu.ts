@@ -1,4 +1,4 @@
-import { Menu } from "obsidian";
+import { Menu, Platform, setIcon } from "obsidian";
 import type { Orientation, SVGChessboard } from "./index";
 
 /** The full game behind a board, for menu actions that need more than the position. */
@@ -15,32 +15,54 @@ function lichessGameUrl(pgn: string, orientation: Orientation, ply: number): str
   return `https://lichess.org/analysis/pgn/${encodeURIComponent(pgn.trim())}?color=${orientation}#${ply}`;
 }
 
+function buildBoardMenu(chessboard: SVGChessboard, game?: BoardGame): Menu {
+  const fen = chessboard.getFEN();
+  const orientation = chessboard.getOrientation();
+  const menu = new Menu();
+  if (game) {
+    menu.addItem((item) =>
+      item
+        .setTitle("Open game on Lichess")
+        .setIcon("external-link")
+        .onClick(() => window.open(lichessGameUrl(game.pgn, orientation, game.ply))),
+    );
+  }
+  menu.addItem((item) =>
+    item
+      .setTitle("Open position on Lichess")
+      .setIcon("external-link")
+      .onClick(() => window.open(lichessPositionUrl(fen, orientation))),
+  );
+  return menu;
+}
+
 /** Attaches the context menu to a rendered board. */
 export function attachBoardMenu(
   svg: SVGElement,
   chessboard: SVGChessboard,
   game?: BoardGame,
 ): void {
-  const fen = chessboard.getFEN();
-  const orientation = chessboard.getOrientation();
-
   svg.addEventListener("contextmenu", (e: MouseEvent) => {
     e.preventDefault();
-    const menu = new Menu();
-    if (game) {
-      menu.addItem((item) =>
-        item
-          .setTitle("Open game on Lichess")
-          .setIcon("external-link")
-          .onClick(() => window.open(lichessGameUrl(game.pgn, orientation, game.ply))),
-      );
-    }
-    menu.addItem((item) =>
-      item
-        .setTitle("Open position on Lichess")
-        .setIcon("external-link")
-        .onClick(() => window.open(lichessPositionUrl(fen, orientation))),
-    );
-    menu.showAtMouseEvent(e);
+    buildBoardMenu(chessboard, game).showAtMouseEvent(e);
   });
+}
+
+/**
+ * Creates a button that opens the board menu, for mobile where there is no right-click.
+ * Returns null on desktop. `getTarget` is read on each tap so it can follow a changing board.
+ */
+export function createBoardMenuButton(
+  cls: string,
+  getTarget: () => { chessboard: SVGChessboard; game?: BoardGame } | undefined,
+): HTMLButtonElement | null {
+  if (!Platform.isMobile) return null;
+  const button = createEl("button", { cls, attr: { "aria-label": "Board options" } });
+  setIcon(button, "more-horizontal");
+  button.addEventListener("click", (e: MouseEvent) => {
+    const target = getTarget();
+    if (!target) return;
+    buildBoardMenu(target.chessboard, target.game).showAtMouseEvent(e);
+  });
+  return button;
 }
