@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## v0.28.0
+
+### New
+
+- I realized the new "open on Lichess" menu was unavailable on mobile. So, now, you can tap the three-dot board menu to open a position on Lichess or jump to the current move of an interactive PGN game. Like on Desktop!
+
+### Fixes
+
+- `chessboard` blocks now accept `fen`, `strict`, `orientation`, and `annotations` keys regardless of capitalization, with no space or extra space after the colon. This was already the case for PGN, so it is a matter of uniformity.
+
 ## v0.27.3
 
 ### Fixes
