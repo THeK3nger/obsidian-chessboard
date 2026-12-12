@@ -143,30 +143,27 @@ export function parseAnnotationLine(line: string): Array<Annotation> {
 /** Parses a `chessboard` code block (FEN plus optional settings and annotations). */
 export function parseCodeBlock(input: string): ParsedChessCode {
   const lines = input.split(/\r?\n/);
-  const fen = lines[0].startsWith("fen: ")
-    ? lines[0].slice("fen: ".length)
-    : lines[0];
+  const fen = lines[0].trim().replace(/^fen:\s*/i, "");
   const annotations: Array<Annotation> = [];
   let orientation: Orientation = "white";
   let strict = true;
-  for (const line of lines.splice(1)) {
-    if (line.trim() === "") {
+  for (const line of lines.slice(1)) {
+    const match = /^\s*([a-z]+):\s*(.*)$/i.exec(line);
+    if (!match) {
       continue;
     }
-    if (line.startsWith("strict: ")) {
-      const value = line.replace("strict: ", "").trim().toLowerCase();
-      strict = value !== "false";
-    }
-    if (line.startsWith("orientation: ")) {
-      const value = line.replace("orientation: ", "").trim();
-      if (value !== "white" && value !== "black") {
+    const key = match[1].toLowerCase();
+    const value = match[2].trim();
+    if (key === "strict") {
+      strict = value.toLowerCase() !== "false";
+    } else if (key === "orientation") {
+      const lower = value.toLowerCase();
+      if (lower !== "white" && lower !== "black") {
         throw Error(`Unknown orientation ${value}`);
       }
-      orientation = value;
-    }
-    if (line.startsWith("annotations: ")) {
-      const tokenLine = line.replace("annotations: ", "");
-      annotations.push(...parseAnnotationLine(tokenLine));
+      orientation = lower;
+    } else if (key === "annotations") {
+      annotations.push(...parseAnnotationLine(value));
     }
   }
   return { fen, annotations, orientation, strict };
