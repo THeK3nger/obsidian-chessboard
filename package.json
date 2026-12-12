@@ -7,7 +7,9 @@
   "type": "module",
   "scripts": {
     "dev": "rollup --config rollup.config.js -w",
-    "build": "rollup --config rollup.config.js --environment BUILD:production"
+    "build": "rollup --config rollup.config.js --environment BUILD:production",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
   },
   "keywords": [
     "obsidian-md"
