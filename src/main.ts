@@ -108,21 +108,21 @@ export default class ObsidianChess extends Plugin {
           const boardOptions = { ...this.setting, orientation };
 
           if (interactive) {
-            const interactiveBoard = createInteractivePGNBoard(
-              pgnSource,
+            const interactiveBoard = createInteractivePGNBoard({
+              pgnString: pgnSource,
               boardOptions,
-              ply,
+              initialPly: ply,
               showMove,
-              this.setting.boardWidthPx,
-              this.setting.showTurnIndicator,
-              moveList,
+              boardWidthPx: this.setting.boardWidthPx,
+              showTurnIndicator: this.setting.showTurnIndicator,
+              showMoveList: moveList,
               annotations,
-              this.getAnnotationColors(),
-              currentPly,
-              (ply) => {
+              annotationColors: this.getAnnotationColors(),
+              restoredPly: currentPly,
+              onPlyChange: (ply) => {
                 currentPly = ply;
               },
-            );
+            });
             el.appendChild(interactiveBoard);
           } else {
             const chessboard = SVGChessboard.fromPGN(pgnSource, boardOptions, ply, showMove);

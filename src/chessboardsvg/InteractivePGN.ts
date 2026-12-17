@@ -333,23 +333,36 @@ function createMoveListPanel(
   return root;
 }
 
-/**
- * Renders an interactive PGN board. `initialPly` sets the default ply (and the
- * ply where `annotations` appear); `restoredPly` preserves navigation across re-renders.
- */
-export function createInteractivePGNBoard(
-  pgnString: string,
-  options: Partial<SVGChessboardOptions>,
-  initialPly: number | undefined,
-  showMove: ShowMoveOption,
-  boardWidthPx: number,
-  showTurnIndicator: boolean,
+export interface InteractivePGNBoardOptions {
+  pgnString: string;
+  boardOptions: Partial<SVGChessboardOptions>;
+  /** Default ply, and the ply where `annotations` appear. */
+  initialPly?: number;
+  showMove: ShowMoveOption;
+  boardWidthPx: number;
+  showTurnIndicator: boolean;
+  showMoveList?: boolean;
+  annotations?: Annotation[];
+  annotationColors?: AnnotationColorConfig;
+  /** Ply to show instead of `initialPly`, to keep navigation across re-renders. */
+  restoredPly?: number;
+  onPlyChange?: (ply: number) => void;
+}
+
+/** Renders an interactive PGN board with navigation controls and an optional move list. */
+export function createInteractivePGNBoard({
+  pgnString,
+  boardOptions: options,
+  initialPly,
+  showMove,
+  boardWidthPx,
+  showTurnIndicator,
   showMoveList = false,
-  annotations: Annotation[] = [],
-  annotationColors: AnnotationColorConfig = DEFAULT_ANNOTATION_COLORS,
-  restoredPly?: number,
-  onPlyChange?: (ply: number) => void,
-): HTMLElement {
+  annotations = [],
+  annotationColors = DEFAULT_ANNOTATION_COLORS,
+  restoredPly,
+  onPlyChange,
+}: InteractivePGNBoardOptions): HTMLElement {
   const gameState = new PGNGameState(pgnString, restoredPly ?? initialPly, showMove);
   const targetPly = initialPly !== undefined
     ? Math.min(initialPly, gameState.getTotalPlies())
