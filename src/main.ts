@@ -68,16 +68,9 @@ export default class ObsidianChess extends Plugin {
     );
   }
 
-  private drawChessboard(
-    chessboard: SVGChessboard,
-    el: HTMLElement,
-    _ctx: MarkdownPostProcessorContext,
-  ) {
+  private drawChessboard(chessboard: SVGChessboard, el: HTMLElement) {
     const block = createBoardSvg(chessboard);
     attachBoardMenu(block, chessboard);
-    block.setCssProps({
-      "--chess-board-max-width": `${this.setting.boardWidthPx}px`,
-    });
 
     const wrapper = createDiv("chess-board-wrapper");
     wrapper.setCssProps({
@@ -134,7 +127,7 @@ export default class ObsidianChess extends Plugin {
           } else {
             const chessboard = SVGChessboard.fromPGN(pgnSource, boardOptions, ply, showMove);
             chessboard.addAnnotations(annotations, this.getAnnotationColors());
-            this.drawChessboard(chessboard, el, ctx);
+            this.drawChessboard(chessboard, el);
           }
         } catch (e) {
           this.drawErrorMessage(e, el);
@@ -168,7 +161,7 @@ export default class ObsidianChess extends Plugin {
             parsedCode.annotations,
             this.getAnnotationColors(),
           );
-          this.drawChessboard(chessboard, el, ctx);
+          this.drawChessboard(chessboard, el);
         } catch (e) {
           this.drawErrorMessage(e, el);
         }
