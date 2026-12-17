@@ -1,4 +1,4 @@
-import { Menu, Platform, setIcon } from "obsidian";
+import { Menu, Notice, Platform, setIcon } from "obsidian";
 import type { Orientation, SVGChessboard } from "./index";
 
 /** The full game behind a board, for menu actions that need more than the position. */
@@ -13,6 +13,13 @@ function lichessPositionUrl(fen: string, orientation: Orientation): string {
 
 function lichessGameUrl(pgn: string, orientation: Orientation, ply: number): string {
   return `https://lichess.org/analysis/pgn/${encodeURIComponent(pgn.trim())}?color=${orientation}#${ply}`;
+}
+
+function copyToClipboard(text: string, what: string): void {
+  navigator.clipboard.writeText(text).then(
+    () => new Notice(`${what} copied to clipboard`),
+    () => new Notice(`Could not copy ${what}`),
+  );
 }
 
 function buildBoardMenu(chessboard: SVGChessboard, game?: BoardGame): Menu {
@@ -33,6 +40,21 @@ function buildBoardMenu(chessboard: SVGChessboard, game?: BoardGame): Menu {
       .setIcon("external-link")
       .onClick(() => window.open(lichessPositionUrl(fen, orientation))),
   );
+  menu.addSeparator();
+  menu.addItem((item) =>
+    item
+      .setTitle("Copy FEN")
+      .setIcon("copy")
+      .onClick(() => copyToClipboard(fen, "FEN")),
+  );
+  if (game) {
+    menu.addItem((item) =>
+      item
+        .setTitle("Copy PGN")
+        .setIcon("copy")
+        .onClick(() => copyToClipboard(game.pgn.trim(), "PGN")),
+    );
+  }
   return menu;
 }
 
