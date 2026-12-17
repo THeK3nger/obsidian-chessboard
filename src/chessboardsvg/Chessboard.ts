@@ -13,6 +13,16 @@ export function loadPgnOrThrow(chess: Chess, pgnString: string): void {
   }
 }
 
+/** Resets `chess` to the game's start: the PGN `FEN` header when `SetUp` is `1`, else the standard position. */
+export function resetToStartingPosition(chess: Chess): void {
+  const headers = chess.getHeaders();
+  if (headers.SetUp === "1" && headers.FEN) {
+    chess.load(headers.FEN);
+  } else {
+    chess.reset();
+  }
+}
+
 /** Thin wrapper around `chess.js` with `[col, row]` lookup and ply-sliced PGN loading. */
 export class Chessboard {
   private chessboard: Chess;
@@ -81,28 +91,19 @@ export class Chessboard {
     const chessboard = new Chessboard();
     loadPgnOrThrow(chessboard.chessboard, pgnString);
 
-    // loadPgn leaves the board at the end of the game; reset and replay up to ply.
-    if (ply !== undefined) {
-      const history = chessboard.chessboard.history({ verbose: true });
-      const headers = chessboard.chessboard.getHeaders();
-      if (headers.SetUp === "1" && headers.FEN) {
-        chessboard.chessboard.load(headers.FEN);
-      } else {
-        chessboard.chessboard.reset();
-      }
-
-      if (ply === 0) {
-        return chessboard;
-      }
-
-      const movesToReplay = Math.min(ply, history.length);
-      for (let i = 0; i < movesToReplay; i++) {
-        chessboard.chessboard.move(history[i].san);
-        if (i === movesToReplay - 1) {
-          chessboard.lastMovePlayed = history[i];
-        }
-      }
+    const history = chessboard.chessboard.history({ verbose: true });
+    if (ply === undefined || ply >= history.length) {
+      chessboard.lastMovePlayed = history.at(-1);
+      return chessboard;
     }
+
+    // loadPgn leaves the board at the end of the game; reset and replay up to ply.
+    resetToStartingPosition(chessboard.chessboard);
+    for (let i = 0; i < ply; i++) {
+      const { from, to, promotion } = history[i];
+      chessboard.chessboard.move({ from, to, promotion });
+    }
+    chessboard.lastMovePlayed = ply > 0 ? history[ply - 1] : undefined;
 
     return chessboard;
   }

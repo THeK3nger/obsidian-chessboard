@@ -7,7 +7,7 @@ import {
   ShowMoveOption,
 } from "./index";
 import { Annotation } from "../Annotations";
-import { loadPgnOrThrow } from "./Chessboard";
+import { loadPgnOrThrow, resetToStartingPosition } from "./Chessboard";
 import { attachBoardMenu, createBoardMenuButton } from "./BoardMenu";
 import { createBoardSvg, createTurnIndicator } from "./HTMLElements";
 
@@ -16,7 +16,6 @@ class PGNGameState {
   private moveHistory: Move[];
   private currentPly: number;
   private showMove: ShowMoveOption;
-  private startingFEN: string | undefined;
   private chessPly: number; // Ply currently loaded in this.chess
 
   constructor(
@@ -28,12 +27,6 @@ class PGNGameState {
     this.chess = new Chess();
 
     loadPgnOrThrow(this.chess, pgnString);
-
-    // Read headers before reset() clears them.
-    const headers = this.chess.getHeaders();
-    this.startingFEN =
-      headers.SetUp === "1" && headers.FEN ? headers.FEN : undefined;
-
     this.moveHistory = this.chess.history({ verbose: true });
 
     this.currentPly =
@@ -41,17 +34,9 @@ class PGNGameState {
         ? Math.min(initialPly, this.moveHistory.length)
         : 0;
 
-    this._resetToStart();
+    resetToStartingPosition(this.chess);
     this.chessPly = 0;
     this._ensurePosition(this.currentPly);
-  }
-
-  private _resetToStart(): void {
-    if (this.startingFEN) {
-      this.chess.load(this.startingFEN);
-    } else {
-      this.chess.reset();
-    }
   }
 
   // Step incrementally with undo/move instead of replaying from the start.
