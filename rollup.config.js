@@ -1,5 +1,4 @@
 import typescript from "@rollup/plugin-typescript";
-import svg from "rollup-plugin-svg-import";
 import terser from "@rollup/plugin-terser";
 
 import { nodeResolve } from "@rollup/plugin-node-resolve";
@@ -24,7 +23,16 @@ export default {
   },
   external: ["obsidian"],
   plugins: [
-    svg({ stringify: true }),
+    {
+      name: "svg-import",
+      transform(code, id) {
+        if (!id.endsWith(".svg")) return null;
+        return {
+          code: `export default ${JSON.stringify(code)};`,
+          map: { mappings: "" },
+        };
+      },
+    },
     typescript({
       allowSyntheticDefaultImports: true,
       sourceMap: !isProd,
