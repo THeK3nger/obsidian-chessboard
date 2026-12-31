@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+## v0.29.0
+
 ### New
 
 - The board menu can now copy the current position as FEN. On interactive PGN diagrams, it can also copy the whole game as PGN.
+
+### Behind the Scenes
+
+- Upgraded the build to Rollup 5, added type and lint checks to the release workflow, and did some more code cleanup.
 
 ## v0.28.0
 
