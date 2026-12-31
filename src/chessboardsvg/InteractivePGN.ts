@@ -205,17 +205,7 @@ function renderBoard(
 
   const svgBoard = SVGChessboard.fromFEN(gameState.getCurrentFEN(), options);
 
-  const showMove = gameState.getShowMove();
-  if (showMove !== "none") {
-    const lastMove = gameState.getCurrentMove();
-    if (lastMove) {
-      svgBoard.highlight(lastMove.from);
-      svgBoard.highlight(lastMove.to);
-      if (showMove === "arrow") {
-        svgBoard.addArrow(lastMove.from, lastMove.to);
-      }
-    }
-  }
+  svgBoard.markMove(gameState.getCurrentMove(), gameState.getShowMove());
 
   const checkmatedColor = gameState.getCheckmatedColor();
   if (checkmatedColor !== undefined) {

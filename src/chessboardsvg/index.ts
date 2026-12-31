@@ -186,6 +186,16 @@ export class SVGChessboard {
     });
   }
 
+  /** Marks `move` as the last one played, in the style selected by `showMove`. */
+  markMove(move: { from: string; to: string } | undefined, showMove: ShowMoveOption): void {
+    if (!move || showMove === "none") return;
+    this.highlight(move.from);
+    this.highlight(move.to);
+    if (showMove === "arrow") {
+      this.addArrow(move.from, move.to);
+    }
+  }
+
   addAnnotations(
     annotations: readonly Annotation[],
     colors: AnnotationColorConfig = DEFAULT_ANNOTATION_COLORS,
@@ -460,17 +470,7 @@ export class SVGChessboard {
   ) {
     const chessboard = Chessboard.fromPGN(pgnString, ply);
     const svgChessboard = new SVGChessboard(chessboard, options);
-
-    if (showMove !== "none") {
-      const lastMove = chessboard.getLastMove();
-      if (lastMove) {
-        svgChessboard.highlight(lastMove.from);
-        svgChessboard.highlight(lastMove.to);
-        if (showMove === "arrow") {
-          svgChessboard.addArrow(lastMove.from, lastMove.to);
-        }
-      }
-    }
+    svgChessboard.markMove(chessboard.getLastMove(), showMove);
 
     return svgChessboard;
   }
