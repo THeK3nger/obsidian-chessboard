@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### New
+
+- The board menu can now copy the current position as FEN. On interactive PGN diagrams, it can also copy the whole game as PGN.
+
 ## v0.28.0
 
 ### New

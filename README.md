@@ -172,9 +172,14 @@ If I find a viable syntax, I'd also like to implement annotations for multiple m
 
 This supports the full PGN specification but, for now, the feature is experimental. The syntax in PGN games is still unstable and may change in new versions.
 
-## Open on Lichess
+## Board Menu
 
-Right-click any board to open its position in the Lichess analysis board. On interactive PGN diagrams, the menu also includes an entry to open the whole game on Lichess, at the move you are currently viewing.
+Right-click any board to open the board menu. On mobile, tap the three-dot button instead. From there you can:
+
+- open the position in the Lichess analysis board;
+- copy the position as FEN.
+
+On interactive PGN diagrams, the menu can also open the whole game on Lichess, at the move you are currently viewing, and copy the game as PGN.
 
 ## How to compile the plugin
 
